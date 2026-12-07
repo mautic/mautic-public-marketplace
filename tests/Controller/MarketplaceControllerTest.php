@@ -512,7 +512,7 @@ final class MarketplaceControllerTest extends WebTestCase
         self::assertSelectorExists('a[href="/auth/login?returnTo=/package/mautic/alpha-plugin"]');
     }
 
-    public function testDetailPageShowsLatestStableDescriptionAndOutcomesBeforeRepositoryStatistics(): void
+    public function testDetailPageShowsDescriptionAndOutcomesBeforeRepositoryStatistics(): void
     {
         $client = self::createClient();
         $client->request('GET', '/package/mautic/welcome-campaign');
