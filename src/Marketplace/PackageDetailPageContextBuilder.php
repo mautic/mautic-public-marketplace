@@ -44,11 +44,14 @@ final class PackageDetailPageContextBuilder
         $reviews = null !== $detail ? ($detail->reviews ?? []) : [];
         $displayReviews = $this->buildDisplayReviews($reviews);
         $averageRating = $this->calculateAverageRating($reviews);
+        $extra = $this->latestVersionExtra($detail->versions ?? []);
 
         return [
             'context' => [
                 'error' => $error,
                 'package' => $detail,
+                'detailed_description' => $this->optionalText($extra['detailed_description'] ?? null) ?? $detail?->description,
+                'expected_outcomes' => $this->optionalText($extra['expected_outcomes'] ?? null),
                 'name' => $packageName,
                 'review_form' => $reviewForm,
                 'review_errors' => $reviewErrors,
@@ -58,6 +61,40 @@ final class PackageDetailPageContextBuilder
             ],
             'status_code' => $statusCode,
         ];
+    }
+
+    /**
+     * @param array<mixed> $versions
+     *
+     * @return array<mixed>
+     */
+    private function latestVersionExtra(array $versions): array
+    {
+        $latest = null;
+        $latestName = null;
+        $latestIsStable = false;
+
+        foreach ($versions as $version) {
+            if (!\is_array($version) || !\is_string($version['version'] ?? null)) {
+                continue;
+            }
+
+            $name = ltrim($version['version'], 'vV');
+            $stable = 1 === preg_match('/^\d+(?:\.\d+)*(?:\+[^\s]+)?$/D', $name);
+            if (null === $latestName || ($stable && !$latestIsStable)
+                || ($stable === $latestIsStable && version_compare($name, $latestName, '>'))) {
+                $latest = $version;
+                $latestName = $name;
+                $latestIsStable = $stable;
+            }
+        }
+
+        return \is_array($latest['extra'] ?? null) ? $latest['extra'] : [];
+    }
+
+    private function optionalText(mixed $value): ?string
+    {
+        return \is_string($value) && '' !== trim($value) ? $value : null;
     }
 
     private function buildSimilarPackages(?PackageDetail $detail): ?PackageListResult

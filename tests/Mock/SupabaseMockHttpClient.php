@@ -357,8 +357,12 @@ final class SupabaseMockHttpClient extends MockHttpClient
             // 1.0.0 deliberately listed first to prove the newest one is served.
             $distBase = 'http://127.0.0.1:8000/storage/v1/object/public/package-media/dist/mautic_welcome-campaign/';
             $data['package']['versions'] = [
-                '1.0.0' => ['version' => '1.0.0', 'smv' => $pkg['smv'], 'dist' => ['type' => 'zip', 'url' => $distBase.'1.0.0.zip']],
-                '1.0.1' => ['version' => '1.0.1', 'smv' => $pkg['smv'], 'dist' => ['type' => 'zip', 'url' => $distBase.'1.0.1.zip']],
+                '1.0.0' => ['version' => '1.0.0', 'smv' => $pkg['smv'], 'dist' => ['type' => 'zip', 'url' => $distBase.'1.0.0.zip'], 'extra' => ['detailed_description' => 'Earlier campaign description.']],
+                '1.0.1' => ['version' => '1.0.1', 'smv' => $pkg['smv'], 'dist' => ['type' => 'zip', 'url' => $distBase.'1.0.1.zip'], 'extra' => [
+                    'detailed_description' => 'Send a **welcome email** to new contacts.',
+                    'expected_outcomes' => "- Help new contacts get started.\n- Encourage a first purchase.",
+                ]],
+                'dev-main' => ['version' => 'dev-main', 'smv' => $pkg['smv'], 'extra' => ['detailed_description' => 'Unreleased campaign description.']],
             ];
             $data['package']['banner_url'] = 'package-media/banners/mautic_welcome-campaign/banner.png';
             $data['package']['gallery'] = [

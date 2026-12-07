@@ -499,7 +499,8 @@ final class MarketplaceControllerTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Alpha Plugin');
-        self::assertSelectorTextContains('body', 'Alpha plugin for sorting.');
+        $this->assertSelectorTextContains('.marketplace-detail__description', 'Alpha plugin for sorting.');
+        $this->assertSelectorTextNotContains('.detail-header', 'Expected outcomes');
         self::assertSelectorExists('a#tag-v4-3[href$="/browse?mautic%5B0%5D=%5E4.3"]');
         self::assertSelectorExists('a#tag-v5-0[href$="/browse?mautic%5B0%5D=%5E5.0"]');
         self::assertSelectorExists('a#tag-v4-3 span[data-bs-toggle="tooltip"][title="Supported Mautic version"]');
@@ -509,6 +510,19 @@ final class MarketplaceControllerTest extends WebTestCase
         self::assertSelectorTextContains('time', '2 months ago');
         self::assertSelectorExists(\sprintf('i[title="%s"]', (new \DateTimeImmutable('first day of this month -2 months'))->format('Y-m-d')));
         self::assertSelectorExists('a[href="/auth/login?returnTo=/package/mautic/alpha-plugin"]');
+    }
+
+    public function testDetailPageShowsLatestStableDescriptionAndOutcomesBeforeRepositoryStatistics(): void
+    {
+        $client = self::createClient();
+        $client->request('GET', '/package/mautic/welcome-campaign');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('.marketplace-detail__description strong', 'welcome email');
+        $this->assertSelectorTextContains('.marketplace-detail__description h3', 'Expected outcomes');
+        $this->assertSelectorTextContains('.marketplace-detail__description li', 'Help new contacts get started.');
+        $this->assertSelectorTextNotContains('.marketplace-detail__description', 'Welcome drip campaign resource template.');
+        $this->assertSelectorTextContains('.detail-header .mb-64 + section', 'Repository statistics');
     }
 
     public function testAuthenticatedDetailPageShowsAccountMenuAndReviewForm(): void

@@ -1,6 +1,12 @@
 <section class="detail-header mt-80">
     {% set contentBlockChild %}
-        <div class="marketplace-detail__description type-body-02">{{ package.description|markdown_to_html }}</div>
+        <div class="marketplace-detail__description type-body-02">{{ detailed_description|default('')|markdown_to_html }}</div>
+        {% if expected_outcomes is not null %}
+            <section class="marketplace-detail__description type-body-02 mt-32">
+                <h3>{{ 'mautic.marketplace.detail.expected_outcomes'|trans }}</h3>
+                {{ expected_outcomes|markdown_to_html }}
+            </section>
+        {% endif %}
     {% endset %}
 
     <div class="row justify-content-between">
